@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      data-i18n-content="meta_description"
+      content="Dropcode: drop a link or a note, pick it up with a 4-digit code that expires in 15 minutes. No account, no server."
+    />
+    <meta name="theme-color" content="#111111" />
+    <title>Dropcode</title>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dropcode" />
+    <meta
+      property="og:description"
+      content="Drop a link or a note, pick it up with a 4-digit code that expires in 15 minutes."
+    />
+    <meta property="og:image" content="assets/img/og-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <div class="controls">
+      <button
+        type="button"
+        id="btn-lang"
+        class="control control-lang"
+        data-i18n-aria-label="lang_toggle"
+      >
+        <span id="lang-label" data-i18n="lang_label">FR</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-theme"
+        class="control"
+        data-i18n-aria-label="theme_toggle"
+      >
+        <svg
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="5" />
+          <path
+            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <main class="shell">
+      <header class="brand">
+        <p class="eyebrow" data-i18n="eyebrow">Ephemeral handoff</p>
+        <h1 class="logo" aria-label="Dropcode">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect class="logo-tile" width="64" height="64" rx="15" />
+              <g
+                class="logo-ink"
+                fill="none"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 40 42 16" />
+                <path d="M28 16h14v14" />
+              </g>
+              <g class="logo-dot">
+                <circle cx="18" cy="50" r="3" />
+                <circle cx="27.333" cy="50" r="3" />
+                <circle cx="36.667" cy="50" r="3" />
+                <circle cx="46" cy="50" r="3" />
+              </g>
+            </svg>
+          </span>
+          <span class="logo-word"
+            ><span class="logo-word-strong">Drop</span
+            ><span class="logo-word-soft">code</span></span
+          >
+        </h1>
+        <p class="subtitle" data-i18n="tagline">
+          Drop a link or a note. Pick it up with a 4-digit code.
+        </p>
+      </header>
+
+      <section class="panel" aria-labelledby="drop-title">
+        <h2 class="panel-title" id="drop-title" data-i18n="drop_title">
+          Drop something
+        </h2>
+
+        <form id="drop-form" autocomplete="off">
+          <label class="label" for="drop-input" data-i18n="drop_label"
+            >Text or link to drop</label
+          >
+          <textarea
+            id="drop-input"
+            class="input input-area"
+            rows="4"
+            spellcheck="false"
+            data-i18n-placeholder="drop_placeholder"
+            aria-describedby="drop-hint"
+          ></textarea>
+
+          <ul class="specs">
+            <li data-i18n="spec_code">4-digit code</li>
+            <li data-i18n="spec_ttl">15 min</li>
+            <li data-i18n="spec_burn">Burn after read</li>
+          </ul>
+
+          <div class="actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              data-i18n="drop_action"
+            >
+              Create code
+            </button>
+          </div>
+        </form>
+
+        <div class="result" id="drop-result" hidden>
+          <p class="result-hint" data-i18n="drop_result_hint">
+            Give this code to whoever is picking the message up.
+          </p>
+          <output class="code" id="drop-code" aria-live="polite"></output>
+
+          <div class="timer">
+            <div class="timer-bar" aria-hidden="true">
+              <span id="timer-fill"></span>
+            </div>
+            <p class="timer-text">
+              <span data-i18n="timer_label">Expires in</span>
+              <strong id="timer-value">15:00</strong>
+            </p>
+          </div>
+
+          <div class="actions">
+            <button
+              type="button"
+              id="btn-copy-code"
+              class="btn btn-primary"
+              data-i18n="copy_code"
+            >
+              Copy code
+            </button>
+            <button
+              type="button"
+              id="btn-drop-reset"
+              class="btn btn-secondary"
+              data-i18n="drop_another"
+            >
+              Drop another
+            </button>
+          </div>
+        </div>
+
+        <p id="drop-hint" class="hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="pick-title">
+        <h2 class="panel-title" id="pick-title" data-i18n="pick_title">
+          Pick it up
+        </h2>
+        <p class="hint" data-i18n="pick_hint">
+          Enter the 4-digit code you were given.
+        </p>
+
+        <form id="pick-form" autocomplete="off">
+          <div
+            class="code-inputs"
+            role="group"
+            data-i18n-aria-label="code_group_label"
+          >
+            <input
+              class="code-cell"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              data-i18n-aria-label="digit_1"
+            />
+            <input
+              class="code-cell"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              data-i18n-aria-label="digit_2"
+            />
+            <input
+              class="code-cell"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              data-i18n-aria-label="digit_3"
+            />
+            <input
+              class="code-cell"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="1"
+              data-i18n-aria-label="digit_4"
+            />
+          </div>
+
+          <div class="actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              data-i18n="pick_action"
+            >
+              Open message
+            </button>
+          </div>
+        </form>
+
+        <div class="result" id="pick-result" hidden>
+          <p class="result-hint" data-i18n="pick_result_hint">
+            Message retrieved — the code has been destroyed.
+          </p>
+          <pre class="message" id="pick-body"></pre>
+          <div class="actions">
+            <button
+              type="button"
+              id="btn-copy-message"
+              class="btn btn-primary"
+              data-i18n="copy_message"
+            >
+              Copy
+            </button>
+            <a
+              id="btn-open-link"
+              class="btn btn-secondary"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="open_link"
+              hidden
+              >Open link</a
+            >
+          </div>
+        </div>
+
+        <p id="pick-hint" class="hint" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="foot">
+        <p data-i18n="foot_storage">
+          Local storage: readable only in this browser, on this device.
+        </p>
+        <p data-i18n="foot_ttl">
+          Valid for 15 minutes, then erased. The message is destroyed on first
+          read.
+        </p>
+      </footer>
+    </main>
+
+    <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 80" role="img" aria-label="Dropcode">
+  <title>Dropcode</title>
+  <style>
+    .tile { fill: #111111; }
+    .ink { stroke: #f4f4f2; fill: none; }
+    .dot { fill: #f4f4f2; }
+    .word-strong { fill: #111111; }
+    .word-light { fill: #111111; fill-opacity: 0.55; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f4f4f2; }
+      .ink { stroke: #111111; }
+      .dot { fill: #111111; }
+      .word-strong { fill: #f4f4f2; }
+      .word-light { fill: #f4f4f2; fill-opacity: 0.6; }
+    }
+  </style>
+  <g transform="translate(8 8)">
+    <rect class="tile" width="64" height="64" rx="15" />
+    <g class="ink" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 40 42 16" />
+      <path d="M28 16h14v14" />
+    </g>
+    <g class="dot">
+      <circle cx="18" cy="50" r="3" />
+      <circle cx="27.333" cy="50" r="3" />
+      <circle cx="36.667" cy="50" r="3" />
+      <circle cx="46" cy="50" r="3" />
+    </g>
+  </g>
+  <text
+    x="88"
+    y="41"
+    dominant-baseline="central"
+    font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+    font-size="40"
+    font-weight="800"
+    letter-spacing="-1.4"
+  ><tspan class="word-strong">Drop</tspan><tspan class="word-light">code</tspan></text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dropcode">
+  <title>Dropcode</title>
+  <style>
+    .tile { fill: #111111; }
+    .edge { stroke: #ffffff; stroke-opacity: 0.14; }
+    .ink { stroke: #f4f4f2; fill: none; }
+    .dot { fill: #f4f4f2; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f4f4f2; }
+      .edge { stroke: #111111; stroke-opacity: 0.12; }
+      .ink { stroke: #111111; }
+      .dot { fill: #111111; }
+    }
+  </style>
+  <rect class="tile" width="64" height="64" rx="15" />
+  <rect class="edge" x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke-width="1.5" />
+  <g class="ink" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 40 42 16" />
+    <path d="M28 16h14v14" />
+  </g>
+  <g class="dot">
+    <circle cx="18" cy="50" r="3" />
+    <circle cx="27.333" cy="50" r="3" />
+    <circle cx="36.667" cy="50" r="3" />
+    <circle cx="46" cy="50" r="3" />
+  </g>
+</svg>
