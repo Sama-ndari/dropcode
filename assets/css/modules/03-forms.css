@@ -87,6 +87,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   padding: 0.7rem 1rem;
   border: 1px solid transparent;
   border-radius: 0.6rem;
@@ -107,7 +108,33 @@
 
 .btn:disabled {
   cursor: progress;
-  opacity: 0.6;
+}
+
+/* While a request is in flight the button itself carries the signal: it keeps
+   its label, dims, and spins. The click lands where the eye already is. */
+.btn-spinner {
+  display: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.85;
+  animation: spin 0.7s linear infinite;
+}
+
+.is-busy .btn-primary {
+  opacity: 0.85;
+}
+
+.is-busy .btn-spinner {
+  display: block;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .btn:focus-visible {

@@ -8,6 +8,33 @@
   color: var(--muted);
 }
 
+/* Connecting can take a few seconds against a distant peer, so it gets the same
+   weight as an error: a block that says the app is doing something, not a grey
+   line the eye skips. */
+.hint.is-working {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.6rem;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.hint.is-working::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
 /* An error is the one thing the user must not miss, so it gets a block of its
    own rather than a tint on small grey text. */
 .hint.is-error {
@@ -52,5 +79,13 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* A frozen spinner reads as a broken page, so reduced motion gets a pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .hint.is-working::before,
+  .btn-spinner {
+    animation: pulse 1.4s ease-in-out infinite !important;
   }
 }

@@ -80,7 +80,11 @@
     next.focus();
   }
 
-  function setHint(node, key, isError) {
+  /**
+   * Shows a translated hint in one of three tones: "", "error" or "working".
+   * The key stays on the node, so a language switch re-renders it in place.
+   */
+  function setHint(node, key, tone = "") {
     if (!key) {
       delete node.dataset.i18n;
       node.textContent = "";
@@ -88,7 +92,8 @@
       node.dataset.i18n = key;
       node.textContent = i18n.t(key);
     }
-    node.classList.toggle("is-error", Boolean(isError));
+    node.classList.toggle("is-error", tone === "error");
+    node.classList.toggle("is-working", tone === "working");
   }
 
   function applyTheme(theme) {
@@ -179,10 +184,10 @@
   async function copyText(text, hintNode) {
     try {
       await navigator.clipboard.writeText(text);
-      setHint(hintNode, "msg_copied", false);
+      setHint(hintNode, "msg_copied");
     } catch (error) {
       logError("writing to the clipboard failed", error);
-      setHint(hintNode, "msg_copy_failed", true);
+      setHint(hintNode, "msg_copy_failed", "error");
     }
   }
 
@@ -233,7 +238,7 @@
   /** Moves the send card into one state and keeps the tab flag in step. */
   function setSessionState(state, statusKey) {
     dom.dropResult.dataset.state = state;
-    setHint(dom.dropStatusText, statusKey, false);
+    setHint(dom.dropStatusText, statusKey);
     dom.tabFlag.hidden = false;
     dom.tabFlag.dataset.state = state;
   }
@@ -248,11 +253,11 @@
     event.preventDefault();
     const body = dom.dropInput.value.trim();
     if (!body) {
-      setHint(dom.dropHint, "msg_empty", true);
+      setHint(dom.dropHint, "msg_empty", "error");
       return;
     }
     setBusy(dom.dropForm, true);
-    setHint(dom.dropHint, "msg_connecting", false);
+    setHint(dom.dropHint, "msg_opening", "working");
     try {
       const session = await transport.offer(body, {
         onDelivered: () => closeSession("msg_delivered", false),
@@ -266,10 +271,14 @@
       dom.dropResult.hidden = false;
       setSessionState("waiting", "msg_waiting_peer");
       startCountdown(Date.now() + CONFIG.waitMs);
-      setHint(dom.dropHint, "", false);
+      setHint(dom.dropHint, "");
     } catch (error) {
       logError("opening a handover failed", error);
-      setHint(dom.dropHint, error.messageKey ?? "msg_relay_unreachable", true);
+      setHint(
+        dom.dropHint,
+        error.messageKey ?? "msg_relay_unreachable",
+        "error",
+      );
     } finally {
       setBusy(dom.dropForm, false);
     }
@@ -285,8 +294,8 @@
     dom.tabFlag.hidden = true;
     delete dom.tabFlag.dataset.state;
     dom.dropForm.hidden = false;
-    setHint(dom.dropHint, "", false);
-    setHint(dom.dropStatusText, "", false);
+    setHint(dom.dropHint, "");
+    setHint(dom.dropStatusText, "");
     dom.dropInput.focus();
   }
 
@@ -353,20 +362,20 @@
     event.preventDefault();
     const code = enteredCode();
     if (code.length !== CONFIG.codeLength) {
-      setHint(dom.pickHint, "msg_code_incomplete", true);
+      setHint(dom.pickHint, "msg_code_incomplete", "error");
       return;
     }
     setBusy(dom.pickForm, true);
-    setHint(dom.pickHint, "msg_connecting", false);
+    setHint(dom.pickHint, "msg_connecting", "working");
     try {
       const body = await transport.claim(code);
       showMessage(body);
       clearCells();
-      setHint(dom.pickHint, "", false);
+      setHint(dom.pickHint, "");
     } catch (error) {
       logError(`claiming code ${code} failed`, error);
       dom.pickResult.hidden = true;
-      setHint(dom.pickHint, error.messageKey ?? "msg_nobody_waiting", true);
+      setHint(dom.pickHint, error.messageKey ?? "msg_nobody_waiting", "error");
     } finally {
       setBusy(dom.pickForm, false);
     }
