@@ -1,0 +1,48 @@
+/* Hints, footer, responsive tweaks and the reduced-motion opt-out. */
+
+.hint {
+  margin: 0.75rem 0 0;
+  min-height: 1.2em;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.hint.is-error {
+  color: var(--danger);
+}
+
+.foot {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.foot p {
+  margin: 0 0 0.25rem;
+}
+
+@media (max-width: 24rem) {
+  .code-digit {
+    flex-basis: 2.5rem;
+    font-size: 1.5rem;
+  }
+
+  .logo {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --theme-transition: 0s;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

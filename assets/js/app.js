@@ -1,15 +1,12 @@
 "use strict";
 
 /** Dropcode: stores a short-lived payload behind a numeric code, in this browser only. */
-(function startDropcode(i18n) {
+(function startDropcode(i18n, transport, config) {
   const CONFIG = Object.freeze({
-    codeLength: 4,
-    ttlMs: 15 * 60 * 1000,
-    storagePrefix: "dropcode:msg:",
+    codeLength: config.codeLength,
+    waitMs: config.waitMs,
     themeKey: "dropcode:theme",
-    maxCodeAttempts: 200,
     revealMs: 550,
-    burnAfterRead: true,
   });
 
   const LINK_PATTERN = /^https?:\/\/\S+$/i;
@@ -17,84 +14,6 @@
   /** Reports a failure with its context; no error path stays silent. */
   function logError(context, error) {
     console.error(`[dropcode] ${context}`, error);
-  }
-
-  function storageKey(code) {
-    return `${CONFIG.storagePrefix}${code}`;
-  }
-
-  function storedCodes() {
-    const codes = [];
-    for (let index = 0; index < localStorage.length; index += 1) {
-      const key = localStorage.key(index);
-      if (key && key.startsWith(CONFIG.storagePrefix)) {
-        codes.push(key.slice(CONFIG.storagePrefix.length));
-      }
-    }
-    return codes;
-  }
-
-  function readEntry(code) {
-    const raw = localStorage.getItem(storageKey(code));
-    if (!raw) return null;
-    const entry = JSON.parse(raw);
-    if (typeof entry.body !== "string" || typeof entry.expiresAt !== "number") {
-      throw new TypeError(`malformed entry for code ${code}`);
-    }
-    return entry;
-  }
-
-  /** Removes every stored payload past its TTL or impossible to parse. */
-  function purgeExpired() {
-    const now = Date.now();
-    storedCodes().forEach((code) => {
-      try {
-        const entry = readEntry(code);
-        if (!entry || entry.expiresAt <= now)
-          localStorage.removeItem(storageKey(code));
-      } catch (error) {
-        logError(`purging code ${code} after a read failure`, error);
-        localStorage.removeItem(storageKey(code));
-      }
-    });
-  }
-
-  function randomCode() {
-    const buffer = new Uint32Array(1);
-    crypto.getRandomValues(buffer);
-    return String(buffer[0] % 10 ** CONFIG.codeLength).padStart(
-      CONFIG.codeLength,
-      "0",
-    );
-  }
-
-  /** Returns a code no live payload holds, or null when the pool is exhausted. */
-  function freeCode() {
-    const taken = new Set(storedCodes());
-    for (let attempt = 0; attempt < CONFIG.maxCodeAttempts; attempt += 1) {
-      const candidate = randomCode();
-      if (!taken.has(candidate)) return candidate;
-    }
-    return null;
-  }
-
-  /** Stores a payload for CONFIG.ttlMs and returns its code and expiry. */
-  function storeMessage(body) {
-    purgeExpired();
-    const code = freeCode();
-    if (!code) throw new RangeError("code pool exhausted");
-    const expiresAt = Date.now() + CONFIG.ttlMs;
-    localStorage.setItem(storageKey(code), JSON.stringify({ body, expiresAt }));
-    return { code, expiresAt };
-  }
-
-  /** Returns a code's payload, consuming it when burnAfterRead is on. */
-  function consumeMessage(code) {
-    purgeExpired();
-    const entry = readEntry(code);
-    if (!entry) return null;
-    if (CONFIG.burnAfterRead) localStorage.removeItem(storageKey(code));
-    return entry.body;
   }
 
   function formatRemaining(ms) {
@@ -122,10 +41,12 @@
     copyMessageButton: document.getElementById("btn-copy-message"),
     openLink: document.getElementById("btn-open-link"),
     cells: Array.from(document.querySelectorAll(".code-cell")),
+    dropStatus: document.getElementById("drop-status"),
   };
 
   let countdownTimer = null;
   let countdownExpiresAt = null;
+  let cancelSession = null;
 
   /** Shows a translated hint; the key stays on the node so it survives a language switch. */
   function setHint(node, key, isError) {
@@ -242,12 +163,10 @@
   function renderCountdown() {
     if (countdownExpiresAt === null) return;
     const remaining = countdownExpiresAt - Date.now();
-    const ratio = Math.max(0, Math.min(1, remaining / CONFIG.ttlMs));
+    const ratio = Math.max(0, Math.min(1, remaining / CONFIG.waitMs));
     dom.timerValue.textContent = formatRemaining(remaining);
     dom.timerFill.style.width = `${(ratio * 100).toFixed(2)}%`;
-    if (remaining > 0) return;
-    stopCountdown();
-    purgeExpired();
+    if (remaining <= 0) stopCountdown();
   }
 
   function startCountdown(expiresAt) {
@@ -268,35 +187,66 @@
     );
   }
 
-  function handleDrop(event) {
+  function setBusy(form, isBusy) {
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = isBusy;
+    form.classList.toggle("is-busy", isBusy);
+  }
+
+  function endSession() {
+    if (cancelSession) cancelSession();
+    cancelSession = null;
+  }
+
+  function closeSession(statusKey, isError) {
+    stopCountdown();
+    cancelSession = null;
+    dom.dropResult.dataset.state = isError ? "failed" : "delivered";
+    setHint(dom.dropStatus, statusKey, isError);
+  }
+
+  async function handleDrop(event) {
     event.preventDefault();
     const body = dom.dropInput.value.trim();
     if (!body) {
       setHint(dom.dropHint, "msg_empty", true);
       return;
     }
+    setBusy(dom.dropForm, true);
+    setHint(dom.dropHint, "msg_connecting", false);
     try {
-      const { code, expiresAt } = storeMessage(body);
-      renderCode(code);
+      const session = await transport.offer(body, {
+        onDelivered: () => closeSession("msg_delivered", false),
+        onExpired: () => closeSession("msg_code_expired", true),
+        onFailure: (error) =>
+          closeSession(error.messageKey ?? "msg_handoff_failed", true),
+      });
+      cancelSession = session.cancel;
+      renderCode(session.code);
       dom.dropForm.hidden = true;
       dom.dropResult.hidden = false;
-      startCountdown(expiresAt);
-      setHint(dom.dropHint, "msg_dropped", false);
+      dom.dropResult.dataset.state = "waiting";
+      setHint(dom.dropStatus, "msg_waiting_peer", false);
+      startCountdown(Date.now() + CONFIG.waitMs);
+      setHint(dom.dropHint, "", false);
     } catch (error) {
-      logError("storing a payload failed", error);
-      const key =
-        error instanceof RangeError ? "msg_pool_full" : "msg_store_failed";
-      setHint(dom.dropHint, key, true);
+      logError("opening a handover failed", error);
+      setHint(dom.dropHint, error.messageKey ?? "msg_relay_unreachable", true);
+    } finally {
+      setBusy(dom.dropForm, false);
     }
   }
 
   function resetDrop() {
+    endSession();
     stopCountdown();
     countdownExpiresAt = null;
     dom.dropInput.value = "";
     dom.dropResult.hidden = true;
+    delete dom.dropResult.dataset.state;
     dom.dropForm.hidden = false;
     setHint(dom.dropHint, "", false);
+    setHint(dom.dropStatus, "", false);
     dom.dropInput.focus();
   }
 
@@ -359,27 +309,26 @@
     if (isLink) dom.openLink.href = body;
   }
 
-  function handlePick(event) {
+  async function handlePick(event) {
     event.preventDefault();
     const code = enteredCode();
     if (code.length !== CONFIG.codeLength) {
       setHint(dom.pickHint, "msg_code_incomplete", true);
       return;
     }
+    setBusy(dom.pickForm, true);
+    setHint(dom.pickHint, "msg_connecting", false);
     try {
-      const body = consumeMessage(code);
-      if (body === null) {
-        dom.pickResult.hidden = true;
-        setHint(dom.pickHint, "msg_not_found", true);
-        return;
-      }
+      const body = await transport.claim(code);
       showMessage(body);
       clearCells();
       setHint(dom.pickHint, "", false);
     } catch (error) {
-      logError(`reading code ${code} failed`, error);
-      localStorage.removeItem(storageKey(code));
-      setHint(dom.pickHint, "msg_unreadable", true);
+      logError(`claiming code ${code} failed`, error);
+      dom.pickResult.hidden = true;
+      setHint(dom.pickHint, error.messageKey ?? "msg_nobody_waiting", true);
+    } finally {
+      setBusy(dom.pickForm, false);
     }
   }
 
@@ -398,7 +347,6 @@
     i18n.init();
     i18n.onChange(renderCountdown);
     initTheme();
-    purgeExpired();
     bindCells();
     dom.themeButton.addEventListener("click", toggleTheme);
     dom.langButton.addEventListener("click", toggleLanguage);
@@ -411,8 +359,11 @@
     dom.copyMessageButton.addEventListener("click", () =>
       copyText(dom.pickBody.textContent, dom.pickHint),
     );
-    window.addEventListener("pagehide", stopCountdown);
+    window.addEventListener("pagehide", () => {
+      stopCountdown();
+      endSession();
+    });
   }
 
   init();
-})(window.DropcodeI18n);
+})(window.DropcodeI18n, window.DropcodeTransport, window.DropcodeConfig);

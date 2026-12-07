@@ -12,9 +12,9 @@
     en: {
       page_title: "Dropcode — pick up a link with a 4-digit code",
       meta_description:
-        "Dropcode: drop a link or a note, pick it up with a 4-digit code that expires in 15 minutes. No account, no server.",
+        "Dropcode: hand a link from one browser to another with a 4-digit code. Peer-to-peer, no account, no server, nothing stored.",
       eyebrow: "Ephemeral handoff",
-      tagline: "Drop a link or a note. Pick it up with a 4-digit code.",
+      tagline: "Drop a link or a note. Hand it over with a 4-digit code.",
       theme_toggle: "Toggle dark mode",
       lang_toggle: "Passer en français",
       lang_label: "FR",
@@ -24,51 +24,58 @@
       drop_placeholder: "https://samandari.dev",
       spec_code: "4-digit code",
       spec_ttl: "15 min",
-      spec_burn: "Burn after read",
+      spec_burn: "Nothing stored",
       drop_action: "Create code",
-      drop_result_hint: "Give this code to whoever is picking the message up.",
-      timer_label: "Expires in",
+      drop_result_hint:
+        "Give this code to the other device while this tab stays open.",
+      timer_label: "Code valid for",
       copy_code: "Copy code",
       drop_another: "Drop another",
 
       pick_title: "Pick it up",
-      pick_hint: "Enter the 4-digit code you were given.",
+      pick_hint: "Enter the code shown on the other device.",
       code_group_label: "4-digit code",
       digit_1: "First digit",
       digit_2: "Second digit",
       digit_3: "Third digit",
       digit_4: "Fourth digit",
       pick_action: "Open message",
-      pick_result_hint: "Message retrieved — the code has been destroyed.",
+      pick_result_hint:
+        "Message received — it travelled straight from the other browser.",
       copy_message: "Copy",
       open_link: "Open link",
 
       foot_storage:
-        "Local storage: readable only in this browser, on this device.",
+        "Peer-to-peer: the message goes straight from one browser to the other, encrypted. No server stores it, ever.",
       foot_ttl:
-        "Valid for 15 minutes, then erased. The message is destroyed on first read.",
+        "Both tabs must be open at the same time. The code dies when the sending tab closes.",
 
       msg_empty: "Nothing to drop — the field is empty.",
-      msg_store_failed:
-        "Could not save: browser storage is unavailable or full.",
       msg_pool_full: "Every code is in use right now. Wait for one to expire.",
       msg_code_incomplete: "Enter all 4 digits.",
-      msg_not_found:
-        "No message for that code. It expired, or it was already read.",
-      msg_unreadable: "That entry could not be read and was discarded.",
-      msg_dropped: "Code ready.",
+      label_expired: "expired",
+      msg_connecting: "Connecting…",
+      msg_waiting_peer: "Waiting for the other device…",
+      msg_delivered: "Delivered. The code is now dead.",
+      msg_code_expired: "Nobody came. The code has expired.",
+      msg_nobody_waiting:
+        "Nobody is waiting with that code. Check it, and that the other tab is still open.",
+      msg_code_busy: "Someone else is already picking up that code.",
+      msg_handoff_failed:
+        "The direct connection failed. A firewall may be blocking it.",
+      msg_relay_unreachable:
+        "Could not reach the rendezvous. Check your connection.",
       msg_copied: "Copied to clipboard.",
       msg_copy_failed: "Copy failed — select the text manually.",
-      label_expired: "expired",
     },
 
     fr: {
       page_title: "Dropcode — récupérez un lien avec un code à 4 chiffres",
       meta_description:
-        "Dropcode : déposez un lien ou une note, récupérez-la avec un code à 4 chiffres valable 15 minutes. Sans compte, sans serveur.",
+        "Dropcode : passez un lien d'un navigateur à l'autre avec un code à 4 chiffres. Pair-à-pair, sans compte, sans serveur, rien n'est stocké.",
       eyebrow: "Transfert éphémère",
       tagline:
-        "Déposez un lien ou une note. Récupérez-la avec un code à 4 chiffres.",
+        "Déposez un lien ou une note. Passez-le avec un code à 4 chiffres.",
       theme_toggle: "Basculer le mode sombre",
       lang_toggle: "Switch to English",
       lang_label: "EN",
@@ -78,44 +85,50 @@
       drop_placeholder: "https://samandari.dev",
       spec_code: "Code à 4 chiffres",
       spec_ttl: "15 min",
-      spec_burn: "Détruit après lecture",
+      spec_burn: "Rien n'est stocké",
       drop_action: "Générer le code",
       drop_result_hint:
-        "Communiquez ce code à la personne qui récupère le message.",
-      timer_label: "Expire dans",
+        "Donnez ce code à l'autre appareil, en laissant cet onglet ouvert.",
+      timer_label: "Code valable encore",
       copy_code: "Copier le code",
       drop_another: "Déposer autre chose",
 
       pick_title: "Récupérer",
-      pick_hint: "Saisissez le code à 4 chiffres qui vous a été communiqué.",
+      pick_hint: "Saisissez le code affiché sur l'autre appareil.",
       code_group_label: "Code à 4 chiffres",
       digit_1: "Premier chiffre",
       digit_2: "Deuxième chiffre",
       digit_3: "Troisième chiffre",
       digit_4: "Quatrième chiffre",
       pick_action: "Afficher le message",
-      pick_result_hint: "Message récupéré — le code a été détruit.",
+      pick_result_hint:
+        "Message reçu — il est passé directement depuis l'autre navigateur.",
       copy_message: "Copier",
       open_link: "Ouvrir le lien",
 
       foot_storage:
-        "Stockage local : lisible uniquement dans ce navigateur, sur cet appareil.",
+        "Pair-à-pair : le message passe directement d'un navigateur à l'autre, chiffré. Aucun serveur ne le stocke, jamais.",
       foot_ttl:
-        "Validité 15 minutes, puis effacement. Le message est détruit à la première lecture.",
+        "Les deux onglets doivent être ouverts en même temps. Le code meurt quand l'onglet expéditeur se ferme.",
 
       msg_empty: "Rien à déposer : le champ est vide.",
-      msg_store_failed:
-        "Enregistrement impossible : stockage du navigateur indisponible ou plein.",
       msg_pool_full:
         "Tous les codes sont utilisés. Attendez qu'un message expire.",
       msg_code_incomplete: "Saisissez les 4 chiffres.",
-      msg_not_found:
-        "Aucun message pour ce code. Il a expiré ou il a déjà été lu.",
-      msg_unreadable: "Cette entrée est illisible et a été supprimée.",
-      msg_dropped: "Code prêt.",
+      label_expired: "expiré",
+      msg_connecting: "Connexion…",
+      msg_waiting_peer: "En attente de l'autre appareil…",
+      msg_delivered: "Remis. Le code est maintenant mort.",
+      msg_code_expired: "Personne n'est venu. Le code a expiré.",
+      msg_nobody_waiting:
+        "Personne n'attend avec ce code. Vérifiez-le, et que l'autre onglet est resté ouvert.",
+      msg_code_busy: "Quelqu'un d'autre récupère déjà ce code.",
+      msg_handoff_failed:
+        "La connexion directe a échoué. Un pare-feu la bloque peut-être.",
+      msg_relay_unreachable:
+        "Point de rendez-vous injoignable. Vérifiez votre connexion.",
       msg_copied: "Copié dans le presse-papiers.",
       msg_copy_failed: "Copie impossible : sélectionnez le texte manuellement.",
-      label_expired: "expiré",
     },
   };
 

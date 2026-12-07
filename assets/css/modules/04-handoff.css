@@ -1,0 +1,156 @@
+/* The handover itself: code cells, session status, timer, message. */
+
+.result {
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+
+.result-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.code {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.code-digit {
+  flex: 0 0 3rem;
+  padding: 0.6rem 0;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font-family: var(--mono);
+  font-size: 1.9rem;
+  font-weight: 700;
+  text-align: center;
+  user-select: all;
+}
+
+.status {
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* The dot pulses only while a handover is still open, so a glance at the card
+   says whether the other device has turned up yet. */
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+[data-state="waiting"] .status {
+  color: var(--text);
+}
+
+[data-state="waiting"] .status::before {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+[data-state="delivered"] .status {
+  color: var(--text);
+}
+
+[data-state="failed"] .status {
+  color: var(--danger);
+}
+
+[data-state="delivered"] .timer,
+[data-state="failed"] .timer {
+  display: none;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.timer {
+  margin-top: 0.9rem;
+}
+
+.timer-bar {
+  height: 2px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.timer-bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--text);
+  transition: width 1s linear;
+}
+
+.timer-text {
+  margin: 0.5rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.timer-text strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.code-inputs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.code-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.7rem 0;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.code-cell:focus-visible {
+  outline: none;
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.message {
+  margin: 0;
+  padding: 0.85rem;
+  max-height: 11rem;
+  overflow: auto;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

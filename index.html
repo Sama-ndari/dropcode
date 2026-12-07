@@ -6,7 +6,7 @@
     <meta
       name="description"
       data-i18n-content="meta_description"
-      content="Dropcode: drop a link or a note, pick it up with a 4-digit code that expires in 15 minutes. No account, no server."
+      content="Dropcode: hand a link from one browser to another with a 4-digit code. Peer-to-peer, no account, no server, nothing stored."
     />
     <meta name="theme-color" content="#111111" />
     <title>Dropcode</title>
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Dropcode" />
     <meta
       property="og:description"
-      content="Drop a link or a note, pick it up with a 4-digit code that expires in 15 minutes."
+      content="Hand a link from one browser to another with a 4-digit code. Peer-to-peer, nothing stored anywhere."
     />
     <meta property="og:image" content="assets/img/og-preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -149,6 +149,13 @@
           </p>
           <output class="code" id="drop-code" aria-live="polite"></output>
 
+          <p
+            id="drop-status"
+            class="status"
+            role="status"
+            aria-live="polite"
+          ></p>
+
           <div class="timer">
             <div class="timer-bar" aria-hidden="true">
               <span id="timer-fill"></span>
@@ -281,7 +288,10 @@
       </footer>
     </main>
 
+    <script src="assets/js/vendor/trystero.min.js"></script>
+    <script src="assets/js/config.js"></script>
     <script src="assets/js/i18n.js"></script>
+    <script src="assets/js/transport.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>
