@@ -8,8 +8,16 @@
   color: var(--muted);
 }
 
+/* An error is the one thing the user must not miss, so it gets a block of its
+   own rather than a tint on small grey text. */
 .hint.is-error {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--danger-edge);
+  border-radius: 0.6rem;
+  background: var(--danger-soft);
   color: var(--danger);
+  font-weight: 600;
+  text-align: left;
 }
 
 .foot {

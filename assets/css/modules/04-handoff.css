@@ -1,9 +1,7 @@
 /* The handover itself: code cells, session status, timer, message. */
 
 .result {
-  margin-top: 1.1rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--border);
+  margin-top: 0.25rem;
 }
 
 .result-hint {
@@ -31,45 +29,114 @@
   user-select: all;
 }
 
-.status {
+/* Session state reads as a filled block, not a line of grey text: the whole
+   point of the card is whether the handover landed. */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
   margin: 0.9rem 0 0;
-  font-size: 0.82rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.85rem;
   font-weight: 500;
-  text-align: center;
-  color: var(--muted);
+  line-height: 1.45;
+  text-align: left;
 }
 
-/* The dot pulses only while a handover is still open, so a glance at the card
-   says whether the other device has turned up yet. */
-.status::before {
-  content: "";
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-right: 0.45rem;
-  vertical-align: 0.05em;
+.banner-icon {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.05rem;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   background: currentColor;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-[data-state="waiting"] .status {
-  color: var(--text);
+.banner-icon::before {
+  content: "";
+  display: block;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
-[data-state="waiting"] .status::before {
+[data-state="waiting"] .banner-icon {
   animation: pulse 1.6s ease-in-out infinite;
 }
 
-[data-state="delivered"] .status {
-  color: var(--text);
+[data-state="delivered"] .banner,
+.banner-success {
+  background: var(--success-soft);
+  border-color: var(--success-edge);
+  color: var(--success);
+  font-weight: 600;
 }
 
-[data-state="failed"] .status {
+[data-state="delivered"] .banner-icon::before,
+.banner-success .banner-icon::before {
+  content: "✓";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--success-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+[data-state="failed"] .banner {
+  background: var(--danger-soft);
+  border-color: var(--danger-edge);
   color: var(--danger);
+  font-weight: 600;
 }
 
+[data-state="failed"] .banner-icon::before {
+  content: "!";
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--danger-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* A spent code must not look like a live one. */
+[data-state="delivered"] .code,
+[data-state="failed"] .code {
+  opacity: 0.35;
+}
+
+[data-state="delivered"] .code-digit,
+[data-state="failed"] .code-digit {
+  text-decoration: line-through;
+}
+
+/* Once the handover is settled, the countdown has nothing left to count. */
 [data-state="delivered"] .timer,
 [data-state="failed"] .timer {
+  display: none;
+}
+
+/* A settled card keeps only what is still true: the verdict, and a way to
+   start again. Instructions and a copy button for a dead code are noise. */
+[data-state="delivered"] .result-hint,
+[data-state="failed"] .result-hint,
+[data-state="delivered"] #btn-copy-code,
+[data-state="failed"] #btn-copy-code {
   display: none;
 }
 
@@ -98,7 +165,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--text);
+  background: var(--danger);
   transition: width 1s linear;
 }
 
@@ -109,9 +176,20 @@
   text-align: center;
 }
 
+/* The countdown is a deadline, so it reads as one from the first second. */
 .timer-text strong {
-  color: var(--text);
+  color: var(--danger);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* Last stretch of the window: the whole line joins the number, and it pulses. */
+.timer.is-urgent .timer-text {
+  color: var(--danger);
+}
+
+.timer.is-urgent .timer-text strong {
+  animation: pulse 1.2s ease-in-out infinite;
 }
 
 .code-inputs {

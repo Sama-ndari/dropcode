@@ -108,11 +108,39 @@
         </p>
       </header>
 
-      <section class="panel" aria-labelledby="drop-title">
-        <h2 class="panel-title" id="drop-title" data-i18n="drop_title">
-          Drop something
-        </h2>
+      <nav class="tabs" role="tablist" data-i18n-aria-label="tabs_label">
+        <button
+          type="button"
+          class="tab is-active"
+          id="tab-send"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-send"
+          data-view="send"
+        >
+          <span data-i18n="tab_send">Send</span>
+          <span class="tab-flag" id="tab-send-flag" hidden></span>
+        </button>
+        <button
+          type="button"
+          class="tab"
+          id="tab-read"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-read"
+          data-view="read"
+          tabindex="-1"
+        >
+          <span data-i18n="tab_read">Receive</span>
+        </button>
+      </nav>
 
+      <section
+        class="panel"
+        id="panel-send"
+        role="tabpanel"
+        aria-labelledby="tab-send"
+      >
         <form id="drop-form" autocomplete="off">
           <label class="label" for="drop-input" data-i18n="drop_label"
             >Text or link to drop</label
@@ -129,7 +157,7 @@
           <ul class="specs">
             <li data-i18n="spec_code">4-digit code</li>
             <li data-i18n="spec_ttl">15 min</li>
-            <li data-i18n="spec_burn">Burn after read</li>
+            <li data-i18n="spec_burn">Nothing stored</li>
           </ul>
 
           <div class="actions">
@@ -145,23 +173,21 @@
 
         <div class="result" id="drop-result" hidden>
           <p class="result-hint" data-i18n="drop_result_hint">
-            Give this code to whoever is picking the message up.
+            Give this code to the other device while this tab stays open.
           </p>
           <output class="code" id="drop-code" aria-live="polite"></output>
 
-          <p
-            id="drop-status"
-            class="status"
-            role="status"
-            aria-live="polite"
-          ></p>
+          <p id="drop-status" class="banner" role="status" aria-live="polite">
+            <span class="banner-icon" aria-hidden="true"></span>
+            <span class="banner-text" id="drop-status-text"></span>
+          </p>
 
-          <div class="timer">
+          <div class="timer" id="drop-timer">
             <div class="timer-bar" aria-hidden="true">
               <span id="timer-fill"></span>
             </div>
             <p class="timer-text">
-              <span data-i18n="timer_label">Expires in</span>
+              <span data-i18n="timer_label">Code valid for</span>
               <strong id="timer-value">15:00</strong>
             </p>
           </div>
@@ -189,12 +215,15 @@
         <p id="drop-hint" class="hint" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="panel" aria-labelledby="pick-title">
-        <h2 class="panel-title" id="pick-title" data-i18n="pick_title">
-          Pick it up
-        </h2>
-        <p class="hint" data-i18n="pick_hint">
-          Enter the 4-digit code you were given.
+      <section
+        class="panel"
+        id="panel-read"
+        role="tabpanel"
+        aria-labelledby="tab-read"
+        hidden
+      >
+        <p class="label" data-i18n="pick_hint">
+          Enter the code shown on the other device.
         </p>
 
         <form id="pick-form" autocomplete="off">
@@ -249,8 +278,12 @@
         </form>
 
         <div class="result" id="pick-result" hidden>
-          <p class="result-hint" data-i18n="pick_result_hint">
-            Message retrieved — the code has been destroyed.
+          <p class="banner banner-success">
+            <span class="banner-icon" aria-hidden="true"></span>
+            <span class="banner-text" data-i18n="pick_result_hint"
+              >Message received. It travelled straight from the other
+              browser.</span
+            >
           </p>
           <pre class="message" id="pick-body"></pre>
           <div class="actions">

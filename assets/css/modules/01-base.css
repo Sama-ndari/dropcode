@@ -11,7 +11,12 @@
   --text: light-dark(#111111, #f4f4f2);
   --text-inverse: light-dark(#ffffff, #111111);
   --muted: light-dark(#6b6b68, #9a9a96);
-  --danger: light-dark(#c0392b, #e07060);
+  --danger: light-dark(#c0392b, #ff8a7a);
+  --danger-soft: light-dark(#fdeceb, #35191a);
+  --danger-edge: light-dark(#f3c6c1, #5c2a28);
+  --success: light-dark(#176b43, #58d79a);
+  --success-soft: light-dark(#e8f6ee, #11291f);
+  --success-edge: light-dark(#bfe3ce, #1f4e38);
   --shadow-soft: light-dark(rgb(17 17 17 / 0.05), rgb(0 0 0 / 0.4));
   --shadow-deep: light-dark(rgb(17 17 17 / 0.08), rgb(0 0 0 / 0.5));
   --shadow: 0 1px 2px var(--shadow-soft), 0 8px 24px var(--shadow-deep);
@@ -57,7 +62,7 @@ body {
 
 /* Theme switch: everything carrying a themed colour fades together, so flipping
    light/dark reads as one movement instead of each panel and border snapping on
-   its own. Only colours are listed — animating `all` would catch layout
+   its own. Only colours are listed, because animating `all` would catch layout
    properties and make the toggle feel sluggish. */
 .control,
 .panel,

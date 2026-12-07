@@ -6,6 +6,7 @@
     codeLength: config.codeLength,
     waitMs: config.waitMs,
     themeKey: "dropcode:theme",
+    urgentMs: 60000,
     revealMs: 550,
   });
 
@@ -41,7 +42,14 @@
     copyMessageButton: document.getElementById("btn-copy-message"),
     openLink: document.getElementById("btn-open-link"),
     cells: Array.from(document.querySelectorAll(".code-cell")),
-    dropStatus: document.getElementById("drop-status"),
+    dropStatusText: document.getElementById("drop-status-text"),
+    dropTimer: document.getElementById("drop-timer"),
+    tabs: Array.from(document.querySelectorAll(".tab")),
+    panels: {
+      send: document.getElementById("panel-send"),
+      read: document.getElementById("panel-read"),
+    },
+    tabFlag: document.getElementById("tab-send-flag"),
   };
 
   let countdownTimer = null;
@@ -49,6 +57,29 @@
   let cancelSession = null;
 
   /** Shows a translated hint; the key stays on the node so it survives a language switch. */
+  /** Shows one side of the handover and marks the matching tab as selected. */
+  function showView(view) {
+    dom.tabs.forEach((tab) => {
+      const selected = tab.dataset.view === view;
+      tab.classList.toggle("is-active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    Object.entries(dom.panels).forEach(([name, panel]) => {
+      panel.hidden = name !== view;
+    });
+  }
+
+  function focusTab(offset) {
+    const current = dom.tabs.findIndex((tab) =>
+      tab.classList.contains("is-active"),
+    );
+    const next =
+      dom.tabs[(current + offset + dom.tabs.length) % dom.tabs.length];
+    showView(next.dataset.view);
+    next.focus();
+  }
+
   function setHint(node, key, isError) {
     if (!key) {
       delete node.dataset.i18n;
@@ -166,6 +197,7 @@
     const ratio = Math.max(0, Math.min(1, remaining / CONFIG.waitMs));
     dom.timerValue.textContent = formatRemaining(remaining);
     dom.timerFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    dom.dropTimer.classList.toggle("is-urgent", remaining <= CONFIG.urgentMs);
     if (remaining <= 0) stopCountdown();
   }
 
@@ -198,11 +230,18 @@
     cancelSession = null;
   }
 
+  /** Moves the send card into one state and keeps the tab flag in step. */
+  function setSessionState(state, statusKey) {
+    dom.dropResult.dataset.state = state;
+    setHint(dom.dropStatusText, statusKey, false);
+    dom.tabFlag.hidden = false;
+    dom.tabFlag.dataset.state = state;
+  }
+
   function closeSession(statusKey, isError) {
     stopCountdown();
     cancelSession = null;
-    dom.dropResult.dataset.state = isError ? "failed" : "delivered";
-    setHint(dom.dropStatus, statusKey, isError);
+    setSessionState(isError ? "failed" : "delivered", statusKey);
   }
 
   async function handleDrop(event) {
@@ -225,8 +264,7 @@
       renderCode(session.code);
       dom.dropForm.hidden = true;
       dom.dropResult.hidden = false;
-      dom.dropResult.dataset.state = "waiting";
-      setHint(dom.dropStatus, "msg_waiting_peer", false);
+      setSessionState("waiting", "msg_waiting_peer");
       startCountdown(Date.now() + CONFIG.waitMs);
       setHint(dom.dropHint, "", false);
     } catch (error) {
@@ -244,9 +282,11 @@
     dom.dropInput.value = "";
     dom.dropResult.hidden = true;
     delete dom.dropResult.dataset.state;
+    dom.tabFlag.hidden = true;
+    delete dom.tabFlag.dataset.state;
     dom.dropForm.hidden = false;
     setHint(dom.dropHint, "", false);
-    setHint(dom.dropStatus, "", false);
+    setHint(dom.dropStatusText, "", false);
     dom.dropInput.focus();
   }
 
@@ -348,6 +388,13 @@
     i18n.onChange(renderCountdown);
     initTheme();
     bindCells();
+    dom.tabs.forEach((tab) => {
+      tab.addEventListener("click", () => showView(tab.dataset.view));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") focusTab(1);
+        if (event.key === "ArrowLeft") focusTab(-1);
+      });
+    });
     dom.themeButton.addEventListener("click", toggleTheme);
     dom.langButton.addEventListener("click", toggleLanguage);
     dom.dropForm.addEventListener("submit", handleDrop);

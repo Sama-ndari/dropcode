@@ -20,12 +20,12 @@ Dropcode replaces that with four digits typed into a page.
 
 ## How it works
 
-The code is not a key to a locker — it is a **rendezvous number**.
+The code is not a key to a locker. It is a **rendezvous number**.
 
-1. **Drop** — device A pastes a link and gets a code, say `7392`.
-2. **Meet** — device B types `7392`. Both browsers join a room named after the
+1. **Drop**: device A pastes a link and gets a code, say `7392`.
+2. **Meet**: device B types `7392`. Both browsers join a room named after the
    code and find each other through public [Nostr](https://nostr.com) relays.
-3. **Hand over** — the payload travels **straight from A to B** over encrypted
+3. **Hand over**: the payload travels **straight from A to B** over encrypted
    WebRTC, then both leave the room.
 
 Nothing is written to a server at any point. The payload exists in device A's
@@ -48,7 +48,7 @@ with the code, so relay operators see neither the room nor who is in it.
 
 - 4-digit codes from `crypto.getRandomValues`, retried if another sender holds one
 - End-to-end encrypted WebRTC transfer, with the rendezvous encrypted by the code
-- Live session states: waiting, delivered, expired, failed — each one announced
+- Live session states: waiting, delivered, expired, failed, each one announced
 - 15-minute waiting window with a countdown and progress bar
 - OTP-style entry: auto-advance, backspace, arrow keys, paste a full code anywhere
 - Automatic link detection with an _Open link_ action
@@ -66,7 +66,7 @@ npx serve .
 # → http://localhost:3000
 ```
 
-Open it in two browsers — two machines, or one plus a private window — and hand
+Open it in two browsers (two machines, or one plus a private window) and hand
 a link across.
 
 ## Deploy to GitHub Pages
